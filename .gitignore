@@ -1,0 +1,23 @@
+# Raw dataset (events.csv ~179 MB melebihi batas 100 MB GitHub)
+archive/
+
+# Python virtual environment & cache
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Streamlit secrets & env
+.streamlit/secrets.toml
+.env
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
