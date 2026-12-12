@@ -183,4 +183,21 @@ Proyek ini menggunakan dataset sekunder e-commerce dari Kaggle periode 2021 hing
 
 ### Rencana Lanjutan Berikutnya
 1. ~~Melakukan **initial commit** ke Git untuk mengunci pencapaian **Minggu 1 (100% selesai)**.~~ *(Disimpan pada commit awal branch `main`, 9 Desember 2026)*
-2. Memulai **Minggu 2 (EDA & Funnel Analysis)** dengan membuat notebook baru (misalnya `notebooks/eda_funnel_analysis.ipynb`) — progres keseluruhan saat ini **25% (Minggu 1 tuntas)**.
+2. ~~Memulai **Minggu 2 (EDA & Funnel Analysis)** dengan membuat notebook baru (misalnya `notebooks/eda_funnel_analysis.ipynb`).~~ *(Selesai pada 12 Desember 2026)*
+
+---
+
+## 8. Log Progres Sesi (12 Desember 2026)
+
+### Hal yang Sudah Diselesaikan
+1. **Pembuatan & Eksekusi `notebooks/eda_funnel_analysis.ipynb`** (terpisah dari `notebooks/data_wrangling.ipynb` agar modular dan ringan dijalankan langsung dari `data/`):
+   * **KPI Global (2021–2023)**: `92.678` transaksi valid (`60.091` pelanggan unik), *Net Revenue* **`$8.373.966,36`** (setelah *refund* `-$256.302,95` / `2,92%`), AOV transaksi *Completed* **`$95,92`**, serta `2.000.000` *web events* dengan *overall conversion* (`purchase/view`) **`9,88%`** dan *bounce rate* **`9,50%`**.
+   * **Q1 (Tren & Musiman)**: Lonjakan *net revenue* konsisten setiap **November–Desember** (`$281K–$294K/bulan`) dibanding rata-rata bulan non-peak (`$222K/bulan`), sementara *refund rate* tetap stabil.
+   * **Q2 (Saluran & Kampanye)**: `79,7%` transaksi (`$6,68M`) berasal dari kampanye aktif dengan **Affiliate** (`$1,61M`) dan **Paid Search** (`$1,53M`) sebagai saluran teratas. Korelasi `expected_uplift` terhadap realisasi transaksi sangat tinggi (**`r = 0,996`**) dan terhadap *net revenue* (**`r = 0,987`**).
+   * **Q3 (Funnel & Drop-off Kritis)**: Titik *drop-off* terbesar terjadi pada tahap **`add_to_cart → purchase`** untuk trafik **Non-Campaign/Organik (`14,23%`)** dan **Direct (`14,30%`)**, kontras dengan trafik **Campaign (`59,92%`)**, khususnya **Email (`65,09%`)** dan **Paid Search (`61,69%`)**.
+   * **Q4 (A/B Testing)**: Uji *two-proportion z-test* membuktikan **`Variant_B`** unggul signifikan ($p < 0,001$, $z = 42,16$) dengan *overall conversion* **`12,23%`** (*relative lift* **+35,21%** vs *Control* `9,04%`) dan *checkout conversion* **`44,76%`** (vs *Control* `33,27%`), sekaligus menekan *bounce rate* ke `9,29%`.
+   * **Q5 (Produk, Pelanggan & Diskon)**: Produk `is_premium == 1` menghasilkan **77,04% *net revenue*** (`$6,45M`, AOV `$138,71`) dengan **Electronics** (`$3,45M`) dan **Home** (`$2,00M`) sebagai kategori utama. Diskon tinggi (`15%–20%`) tidak menaikkan jumlah item per transaksi (`~1,38`), melainkan menurunkan nilai pesanan rata-rata (`$93,93 → $74,36`).
+
+### Rencana Lanjutan Berikutnya
+1. **Commit progres Minggu 2** ke Git (opsional, setelah ditinjau).
+2. Memulai **Minggu 3 (Pembuatan Dasbor Interaktif Streamlit & Rekomendasi Bisnis)** di folder `dashboard/` — progres keseluruhan saat ini **50% (Minggu 1 & Minggu 2 tuntas)**.
