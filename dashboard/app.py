@@ -707,6 +707,7 @@ with tab3:
                 legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="right", x=1),
             )
             st.plotly_chart(fig_fun, width="stretch")
+            
 
         with c2:
             src_melt = f_src.melt(
