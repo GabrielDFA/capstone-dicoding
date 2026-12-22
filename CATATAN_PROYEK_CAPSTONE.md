@@ -66,7 +66,7 @@ Dikerjakan secara mandiri oleh satu orang peserta sebagai **Data Analyst**, menc
 * **Penyusunan Laporan & Dokumentasi**: Merumuskan rekomendasi bisnis, merapikan repositori GitHub, serta menyiapkan materi presentasi akhir.
 
 #### 4. Batasan Proyek
-Proyek ini menggunakan dataset sekunder e-commerce dari Kaggle periode 2021 hingga 2024, dengan fokus analisis terbatas pada evaluasi saluran pemasaran, alur konversi halaman web, dan pola transaksi belanja yang tercatat pada data. Aplikasi dasbor analitik dikembangkan berbasis peramban web menggunakan Streamlit yang dioptimalkan untuk perangkat komputer atau laptop, serta seluruh rangkaian proyek diselesaikan dalam rentang waktu empat minggu sesuai jadwal resmi bootcamp.
+Proyek ini menggunakan dataset sekunder e-commerce dari Kaggle periode 2021 hingga 2023, dengan fokus analisis terbatas pada evaluasi saluran pemasaran, alur konversi halaman web, dan pola transaksi belanja yang tercatat pada data. Aplikasi dasbor analitik dikembangkan berbasis peramban web menggunakan Streamlit yang dioptimalkan untuk perangkat komputer atau laptop, serta seluruh rangkaian proyek diselesaikan dalam rentang waktu empat minggu sesuai jadwal resmi bootcamp.
 
 ---
 
@@ -190,14 +190,49 @@ Proyek ini menggunakan dataset sekunder e-commerce dari Kaggle periode 2021 hing
 ## 8. Log Progres Sesi (12 Desember 2026)
 
 ### Hal yang Sudah Diselesaikan
-1. **Pembuatan & Eksekusi `notebooks/eda_funnel_analysis.ipynb`** (terpisah dari `notebooks/data_wrangling.ipynb` agar modular dan ringan dijalankan langsung dari `data/`):
+1. **Keputusan Arsitektur Pipeline**: Notebook *Data Wrangling* (`notebooks/data_wrangling.ipynb`) dan *EDA* (`notebooks/eda_funnel_analysis.ipynb`) dipisah agar analisis tetap modular, cepat dijalankan ulang, dan tidak bergantung pada folder `archive/` yang di-*.gitignore*.
+2. **Pembuatan & Eksekusi `notebooks/eda_funnel_analysis.ipynb`** (seluruh sel dan grafik berhasil dijalankan via kernel `venv`):
    * **KPI Global (2021–2023)**: `92.678` transaksi valid (`60.091` pelanggan unik), *Net Revenue* **`$8.373.966,36`** (setelah *refund* `-$256.302,95` / `2,92%`), AOV transaksi *Completed* **`$95,92`**, serta `2.000.000` *web events* dengan *overall conversion* (`purchase/view`) **`9,88%`** dan *bounce rate* **`9,50%`**.
-   * **Q1 (Tren & Musiman)**: Lonjakan *net revenue* konsisten setiap **November–Desember** (`$281K–$294K/bulan`) dibanding rata-rata bulan non-peak (`$222K/bulan`), sementara *refund rate* tetap stabil.
+   * **Q1 (Tren & Musiman)**: Lonjakan *net revenue* konsisten setiap **November–Desember** (`$281K–$294K/bulan`) dibanding rata-rata bulan non-peak (`$221.593/bulan`), sementara *refund rate* tetap stabil (`~2,9%`).
    * **Q2 (Saluran & Kampanye)**: `79,7%` transaksi (`$6,68M`) berasal dari kampanye aktif dengan **Affiliate** (`$1,61M`) dan **Paid Search** (`$1,53M`) sebagai saluran teratas. Korelasi `expected_uplift` terhadap realisasi transaksi sangat tinggi (**`r = 0,996`**) dan terhadap *net revenue* (**`r = 0,987`**).
    * **Q3 (Funnel & Drop-off Kritis)**: Titik *drop-off* terbesar terjadi pada tahap **`add_to_cart → purchase`** untuk trafik **Non-Campaign/Organik (`14,23%`)** dan **Direct (`14,30%`)**, kontras dengan trafik **Campaign (`59,92%`)**, khususnya **Email (`65,09%`)** dan **Paid Search (`61,69%`)**.
    * **Q4 (A/B Testing)**: Uji *two-proportion z-test* membuktikan **`Variant_B`** unggul signifikan ($p < 0,001$, $z = 42,16$) dengan *overall conversion* **`12,23%`** (*relative lift* **+35,21%** vs *Control* `9,04%`) dan *checkout conversion* **`44,76%`** (vs *Control* `33,27%`), sekaligus menekan *bounce rate* ke `9,29%`.
    * **Q5 (Produk, Pelanggan & Diskon)**: Produk `is_premium == 1` menghasilkan **77,04% *net revenue*** (`$6,45M`, AOV `$138,71`) dengan **Electronics** (`$3,45M`) dan **Home** (`$2,00M`) sebagai kategori utama. Diskon tinggi (`15%–20%`) tidak menaikkan jumlah item per transaksi (`~1,38`), melainkan menurunkan nilai pesanan rata-rata (`$93,93 → $74,36`).
+3. **Rekomendasi Awal & Cetak Biru Dasbor (untuk Minggu 3)**:
+   * *Fokus Rekomendasi*: Optimalisasi alur *abandoned cart* pada trafik Organik/Direct, *rollout* penuh `Variant_B`, prioritas saluran **Affiliate / Paid Search / Email**, serta pengalihan diskon *blanket* tinggi ke promosi terarah produk Premium menjelang puncak **Nov–Des**.
+   * *Rencana Komponen Dasbor Streamlit* (`dashboard/app.py`): KPI Cards, Tren Bulanan, *Conversion Funnel* (`Campaign` vs `Non-Campaign` & `traffic_source`), Panel A/B Testing, Performa Top/Bottom Kampanye, Segmentasi Produk/Negara/Loyalitas, serta filter global (`year`, `channel`, `category`, `country`, `device_type`).
 
-### Rencana Lanjutan Berikutnya
-1. **Commit progres Minggu 2** ke Git (opsional, setelah ditinjau).
-2. Memulai **Minggu 3 (Pembuatan Dasbor Interaktif Streamlit & Rekomendasi Bisnis)** di folder `dashboard/` — progres keseluruhan saat ini **50% (Minggu 1 & Minggu 2 tuntas)**.
+### Status Repositori & Rencana Sesi Berikutnya
+* **Progres Keseluruhan**: **50% (Minggu 1 & Minggu 2 tuntas)**.
+* **Status Git saat jeda**: Perubahan Minggu 2 telah di-*commit* ke branch `main` (`ccf657a`).
+* **Agenda Sesi Berikutnya**:
+  1. ~~Melakukan *commit* progres Minggu 2 ke Git.~~ *(Selesai pada commit `ccf657a`)*
+  2. ~~Memulai **Minggu 3**: membangun aplikasi dasbor interaktif Streamlit di `dashboard/` dan menyusun narasi rekomendasi bisnis final.~~ *(Selesai pada 22 Desember 2026)*
+
+---
+
+## 9. Log Progres Sesi (22 Desember 2026)
+
+### Hal yang Sudah Diselesaikan
+1. **Sinkronisasi Dokumentasi**: Menyesuaikan periode dataset pada bagian Batasan Proyek menjadi **2021–2023** agar konsisten dengan hasil aktual notebook dan dasbor.
+2. **Pembuatan Aplikasi Dasbor Interaktif (`dashboard/app.py`)**:
+   * Menggunakan **Streamlit 1.68.0**, **Plotly 7.2.0**, dan **Pandas 3.1.2** dengan `@st.cache_data` serta *path* relatif agar siap di-*deploy* ke **Streamlit Cloud**.
+   * **Filter Global Sidebar**: `Tahun`, `Saluran Kampanye`, `Kategori Produk`, `Negara Pelanggan`, `Tipe Perangkat`, dan `Sumber Trafik` (dengan label jelas mana yang memengaruhi Transaksi vs Web Events).
+   * **6 KPI Cards Global** terverifikasi 100% cocok dengan `eda_funnel_analysis.ipynb`: Net Revenue `$8.37M`, Transaksi Valid `92,678`, AOV Completed `$95.92`, Refund Rate `2.92%`, Overall Conversion `9.88%`, Bounce Rate `9.50%`.
+   * **6 Tab Analitik Terstruktur**:
+     1. *Ringkasan & Tren*: Net revenue bulanan (sorotan puncak Nov–Des) & stabilitas refund rate.
+     2. *Kampanye & Saluran*: Kontribusi per `channel`, proporsi Campaign vs Non-Campaign, scatter korelasi `expected_uplift`, dan tabel Top/Bottom 10 kampanye.
+     3. *Funnel & Web Events*: Funnel chart `Campaign` vs `Non-Campaign`, rasio konversi per `traffic_source`, dan metrik per `device_type`.
+     4. *A/B Testing*: Uji statistik *two-proportion z-test* dinamis (`math.erfc`, tanpa dependensi SciPy) + cek konsistensi per `device_type` (*Simpson's Paradox check*).
+     5. *Produk, Pelanggan & Diskon*: Kontribusi kategori & segmen Premium, distribusi negara, `loyalty_tier`, dan dampak diskon terhadap AOV vs rata-rata jumlah item.
+     6. *Rekomendasi Bisnis*: 4 rekomendasi strategis berbasis data + tombol unduh CSV sesuai filter aktif.
+3. **Pengujian Otomatis (`streamlit.testing.v1.AppTest`)**:
+   * Uji muat awal: **0 exception, 0 error, 0 warning**.
+   * Uji filter dinamis (`2023 + Non-Campaign`) & *edge case* filter kosong: **0 exception, 0 error** (ditangani aman dengan pesan peringatan).
+
+### Status Repositori & Rencana Sesi Berikutnya
+* **Progres Keseluruhan**: **~75% (Minggu 1, Minggu 2, dan inti Minggu 3 tuntas)**.
+* **Agenda Berikutnya**:
+  1. Menjalankan & mengecek tampilan visual dasbor secara langsung di browser (`venv\Scripts\streamlit.exe run dashboard/app.py`).
+  2. Melakukan *commit* perubahan Minggu 3 dengan pesan deskriptif dan *push* ke GitHub.
+  3. **Minggu 4**: Deploy ke Streamlit Cloud, rapikan `README.md`, dan siapkan materi presentasi akhir.
