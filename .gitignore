@@ -16,8 +16,6 @@ __pycache__/
 .streamlit/secrets.toml
 .env
 
-CATATAN_PROYEK_CAPSTONE.md
-PANDUAN_CAPSTONE_DAN_MENTORING.html
 
 # IDE & OS
 .vscode/
