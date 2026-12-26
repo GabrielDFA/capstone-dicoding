@@ -1,4 +1,4 @@
-"""Dasbor Interaktif Capstone: Marketing & Content Performance (Dicoding Batch 16)."""
+"""Dasbor Interaktif Capstone: Performa Pemasaran & Konten Digital (Dicoding Batch 16)."""
 
 from __future__ import annotations
 
@@ -13,10 +13,10 @@ import streamlit as st
 
 
 # ---------------------------------------------------------------------------
-# Page Config & Styling
+# Pengaturan Halaman & Gaya Tampilan
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Marketing & Content Performance Dashboard",
+    page_title="Dasbor Performa Pemasaran & Konten Digital",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -70,18 +70,20 @@ st.markdown(
             border-left: 4px solid #2A9D8F;
             padding: 12px 16px;
             border-radius: 0 8px 8px 0;
-            margin-top: 0.5rem;
+            margin-top: 0.7rem;
             margin-bottom: 0.8rem;
-            font-size: 0.92rem;
+            font-size: 0.93rem;
+            line-height: 1.55;
         }
         .warn-box {
             background-color: rgba(231, 111, 81, 0.08);
             border-left: 4px solid #E76F51;
             padding: 12px 16px;
             border-radius: 0 8px 8px 0;
-            margin-top: 0.5rem;
+            margin-top: 0.7rem;
             margin-bottom: 0.8rem;
-            font-size: 0.92rem;
+            font-size: 0.93rem;
+            line-height: 1.55;
         }
     </style>
     """,
@@ -89,12 +91,88 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# Data Loading & Helper Functions
+# Kamus Label Bahasa Indonesia (Ramah Pengguna Awam)
+# ---------------------------------------------------------------------------
+CHANNEL_MAP = {
+    "Affiliate": "Afiliasi (Mitra)",
+    "Display": "Iklan Gambar / Banner",
+    "Email": "Email Promosi",
+    "Non-Campaign": "Tanpa Kampanye (Organik)",
+    "Paid Search": "Iklan Pencarian",
+    "Social": "Media Sosial",
+}
+
+CATEGORY_MAP = {
+    "Beauty": "Kecantikan",
+    "Electronics": "Elektronik",
+    "Fashion": "Busana",
+    "Grocery": "Bahan Pokok",
+    "Home": "Rumah Tangga",
+    "Sports": "Olahraga",
+}
+
+COUNTRY_MAP = {
+    "AU": "Australia",
+    "BR": "Brasil",
+    "CA": "Kanada",
+    "DE": "Jerman",
+    "IN": "India",
+    "UK": "Inggris",
+    "US": "Amerika Serikat",
+}
+
+LOYALTY_MAP = {
+    "Bronze": "Perunggu",
+    "Silver": "Perak",
+    "Gold": "Emas",
+    "Platinum": "Platinum",
+}
+
+OBJECTIVE_MAP = {
+    "Acquisition": "Menarik Pelanggan Baru",
+    "Cross-sell": "Menawarkan Produk Lain",
+    "Reactivation": "Mengaktifkan Kembali",
+    "Retention": "Mempertahankan Pelanggan",
+    "Non-Campaign": "Tanpa Kampanye",
+}
+
+SEGMENT_MAP = {
+    "All": "Semua Pelanggan",
+    "Churn Risk": "Berisiko Berhenti",
+    "Deal Seekers": "Pemburu Diskon",
+    "High Value": "Belanja Besar",
+    "New Customers": "Pelanggan Baru",
+    "Non-Campaign": "Tanpa Kampanye",
+}
+
+DEVICE_MAP = {
+    "Desktop": "Komputer / Laptop",
+    "Mobile": "Ponsel",
+    "Tablet": "Tablet",
+    "Unknown": "Tidak Diketahui",
+}
+
+SOURCE_MAP = {
+    "Direct": "Akses Langsung",
+    "Email": "Email",
+    "Organic": "Pencarian Alami",
+    "Paid Search": "Iklan Pencarian",
+    "Social": "Media Sosial",
+}
+
+GROUP_MAP = {
+    "Control": "Versi Standar",
+    "Variant_A": "Versi Uji A",
+    "Variant_B": "Versi Uji B",
+}
+
+# ---------------------------------------------------------------------------
+# Pemuatan Data & Fungsi Bantu
 # ---------------------------------------------------------------------------
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
-@st.cache_data(show_spinner="Memuat dataset bersih...")
+@st.cache_data(show_spinner="Memuat data bersih...")
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     tx_path = DATA_DIR / "clean_ecommerce_data.csv"
     ev_path = DATA_DIR / "events_summary.csv"
@@ -105,12 +183,22 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     tx["year"] = tx["year_month"].str[:4].astype(int)
     tx["month"] = tx["year_month"].str[5:7].astype(int)
     tx["is_campaign"] = tx["is_campaign"].astype(bool)
-    tx["campaign_type"] = np.where(tx["is_campaign"], "Campaign", "Non-Campaign")
+    tx["campaign_type"] = np.where(tx["is_campaign"], "Dengan Kampanye", "Tanpa Kampanye")
     tx["premium_label"] = np.where(tx["is_premium"] == 1, "Premium", "Reguler")
+
+    tx["channel_id_label"] = tx["channel"].map(CHANNEL_MAP).fillna(tx["channel"])
+    tx["category_label"] = tx["category"].map(CATEGORY_MAP).fillna(tx["category"])
+    tx["country_label"] = tx["country"].map(COUNTRY_MAP).fillna(tx["country"])
+    tx["loyalty_label"] = tx["loyalty_tier"].map(LOYALTY_MAP).fillna(tx["loyalty_tier"])
+    tx["objective_label"] = tx["objective"].map(OBJECTIVE_MAP).fillna(tx["objective"])
+    tx["segment_label"] = tx["target_segment"].map(SEGMENT_MAP).fillna(tx["target_segment"])
 
     ev["year"] = ev["year_month"].str[:4].astype(int)
     ev["is_campaign"] = ev["is_campaign"].astype(bool)
-    ev["campaign_type"] = np.where(ev["is_campaign"], "Campaign", "Non-Campaign")
+    ev["campaign_type"] = np.where(ev["is_campaign"], "Dengan Kampanye", "Tanpa Kampanye")
+    ev["device_label"] = ev["device_type"].map(DEVICE_MAP).fillna(ev["device_type"])
+    ev["source_label"] = ev["traffic_source"].map(SOURCE_MAP).fillna(ev["traffic_source"])
+    ev["group_label"] = ev["experiment_group"].map(GROUP_MAP).fillna(ev["experiment_group"])
 
     return tx, ev
 
@@ -118,7 +206,7 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
 def two_prop_ztest(
     success_a: float, n_a: float, success_b: float, n_b: float
 ) -> tuple[float, float, float]:
-    """Two-sided two-proportion z-test using math.erfc (no SciPy dependency)."""
+    """Uji beda proporsi dua sisi (two-proportion z-test) tanpa dependensi SciPy."""
     if n_a <= 0 or n_b <= 0:
         return 0.0, 1.0, 0.0
     p_a = success_a / n_a
@@ -133,7 +221,7 @@ def two_prop_ztest(
     return z_stat, p_value, rel_lift
 
 
-def compute_funnel_table(df: pd.DataFrame, group_col: str) -> pd.DataFrame:
+def compute_funnel_table(df: pd.DataFrame, group_col: str | list[str]) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame()
     pt = df.pivot_table(
@@ -166,22 +254,22 @@ def compute_funnel_table(df: pd.DataFrame, group_col: str) -> pd.DataFrame:
 
 def fmt_usd(val: float) -> str:
     if abs(val) >= 1_000_000:
-        return f"${val / 1_000_000:,.2f}M"
+        return f"${val / 1_000_000:,.2f} jt"
     if abs(val) >= 1_000:
-        return f"${val / 1_000:,.1f}K"
+        return f"${val / 1_000:,.1f} rb"
     return f"${val:,.2f}"
 
 
 def fmt_p_value(p: float) -> str:
     if p < 0.0001:
-        return "< 0.0001"
-    return f"{p:.4f}"
+        return "< 0,0001"
+    return f"{p:.4f}".replace(".", ",")
 
 
 def style_plotly(fig: go.Figure, height: int = 380) -> go.Figure:
     fig.update_layout(
         height=height,
-        margin=dict(l=20, r=20, t=45, b=20),
+        margin=dict(l=20, r=20, t=48, b=20),
         font=dict(size=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         template="plotly_white",
@@ -190,48 +278,48 @@ def style_plotly(fig: go.Figure, height: int = 380) -> go.Figure:
 
 
 # ---------------------------------------------------------------------------
-# Load Data
+# Muat Data
 # ---------------------------------------------------------------------------
 try:
     tx_raw, ev_raw = load_data()
 except FileNotFoundError as exc:
     st.error(
-        f"Dataset bersih tidak ditemukan: `{exc}`. "
-        "Pastikan file `data/clean_ecommerce_data.csv` dan `data/events_summary.csv` tersedia."
+        f"Data bersih tidak ditemukan: `{exc}`. "
+        "Pastikan berkas data hasil pengolahan sudah tersedia di folder `data/`."
     )
     st.stop()
 
 # ---------------------------------------------------------------------------
-# Sidebar Global Filters
+# Penyaring Data di Panel Samping (Sidebar)
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("## 🎛️ Filter Global")
-    st.caption("Filter berlaku dinamis pada grafik dan KPI yang relevan.")
+    st.markdown("## 🎛️ Penyaring Data")
+    st.caption("Pilih kategori di bawah untuk menyesuaikan angka dan grafik secara langsung.")
 
     all_years = sorted(tx_raw["year"].unique().tolist())
     sel_years = st.multiselect(
-        "Tahun (Transaksi & Events)",
+        "Tahun",
         options=all_years,
         default=all_years,
     )
 
     st.markdown("---")
-    st.caption("**Filter Transaksi**")
-    all_channels = sorted(tx_raw["channel"].unique().tolist())
+    st.caption("**Penyaring Transaksi Penjualan**")
+    all_channels = sorted(tx_raw["channel_id_label"].unique().tolist())
     sel_channels = st.multiselect(
-        "Saluran Kampanye (Channel)",
+        "Saluran Pemasaran",
         options=all_channels,
         default=all_channels,
     )
 
-    all_categories = sorted(tx_raw["category"].dropna().unique().tolist())
+    all_categories = sorted(tx_raw["category_label"].dropna().unique().tolist())
     sel_categories = st.multiselect(
         "Kategori Produk",
         options=all_categories,
         default=all_categories,
     )
 
-    all_countries = sorted(tx_raw["country"].dropna().unique().tolist())
+    all_countries = sorted(tx_raw["country_label"].dropna().unique().tolist())
     sel_countries = st.multiselect(
         "Negara Pelanggan",
         options=all_countries,
@@ -239,44 +327,64 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.caption("**Filter Web Events (Funnel & A/B)**")
-    all_devices = sorted(ev_raw["device_type"].unique().tolist())
+    st.caption("**Penyaring Aktivitas Situs**")
+    all_devices = sorted(ev_raw["device_label"].unique().tolist())
     sel_devices = st.multiselect(
-        "Tipe Perangkat (Device)",
+        "Perangkat Pengunjung",
         options=all_devices,
         default=all_devices,
     )
 
-    all_sources = sorted(ev_raw["traffic_source"].unique().tolist())
+    all_sources = sorted(ev_raw["source_label"].unique().tolist())
     sel_sources = st.multiselect(
-        "Sumber Trafik (Traffic Source)",
+        "Asal Pengunjung",
         options=all_sources,
         default=all_sources,
     )
 
     st.markdown("---")
     st.caption(
-        "📌 **Catatan:** `device_type` dan `traffic_source` berasal dari log web "
-        "(`events_summary.csv`), sedangkan `channel`, `category`, dan `country` "
-        "berasal dari data transaksi (`clean_ecommerce_data.csv`)."
+        "📌 **Catatan:** *Perangkat Pengunjung* dan *Asal Pengunjung* mengatur "
+        "data aktivitas situs (alur belanja dan pengujian A/B), sedangkan "
+        "*Saluran Pemasaran*, *Kategori Produk*, dan *Negara Pelanggan* "
+        "mengatur data transaksi penjualan."
     )
 
-# Apply filters
+# Terapkan penyaring
 tx_f = tx_raw[
     tx_raw["year"].isin(sel_years)
-    & tx_raw["channel"].isin(sel_channels)
-    & tx_raw["category"].isin(sel_categories)
-    & tx_raw["country"].isin(sel_countries)
+    & tx_raw["channel_id_label"].isin(sel_channels)
+    & tx_raw["category_label"].isin(sel_categories)
+    & tx_raw["country_label"].isin(sel_countries)
 ].copy()
 
 ev_f = ev_raw[
     ev_raw["year"].isin(sel_years)
-    & ev_raw["device_type"].isin(sel_devices)
-    & ev_raw["traffic_source"].isin(sel_sources)
+    & ev_raw["device_label"].isin(sel_devices)
+    & ev_raw["source_label"].isin(sel_sources)
 ].copy()
 
+with st.sidebar:
+    with st.expander("⬇️ Unduh Data Terfilter"):
+        st.download_button(
+            label="Unduh Data Transaksi (CSV)",
+            data=tx_f.to_csv(index=False).encode("utf-8"),
+            file_name="transaksi_terfilter.csv",
+            mime="text/csv",
+            disabled=tx_f.empty,
+            use_container_width=True,
+        )
+        st.download_button(
+            label="Unduh Ringkasan Aktivitas (CSV)",
+            data=ev_f.to_csv(index=False).encode("utf-8"),
+            file_name="aktivitas_situs_terfilter.csv",
+            mime="text/csv",
+            disabled=ev_f.empty,
+            use_container_width=True,
+        )
+
 # ---------------------------------------------------------------------------
-# Header
+# Judul Utama
 # ---------------------------------------------------------------------------
 st.markdown(
     '<div class="main-title">📊 Analisis Performa Pemasaran & Konten Digital E-Commerce</div>',
@@ -284,16 +392,16 @@ st.markdown(
 )
 st.markdown(
     '<div class="subtitle">'
-    "Capstone Project Data Analytics — Dicoding Bootcamp Batch 16 &nbsp;|&nbsp; "
+    "Proyek Akhir Analisis Data — Dicoding Bootcamp Batch 16 &nbsp;|&nbsp; "
     f"Periode Aktif: <b>{', '.join(map(str, sel_years)) if sel_years else '-'}</b> &nbsp;|&nbsp; "
-    f"Transaksi Terfilter: <b>{len(tx_f):,}</b> &nbsp;|&nbsp; "
-    f"Web Events Terfilter: <b>{int(ev_f['event_count'].sum()):,}</b>"
+    f"Transaksi Ditampilkan: <b>{len(tx_f):,}</b> &nbsp;|&nbsp; "
+    f"Aktivitas Situs: <b>{int(ev_f['event_count'].sum()):,}</b>"
     "</div>",
     unsafe_allow_html=True,
 )
 
 # ---------------------------------------------------------------------------
-# Global KPI Row
+# Kartu Ringkasan Angka Utama (KPI)
 # ---------------------------------------------------------------------------
 net_revenue = tx_f["gross_revenue"].sum()
 total_tx = len(tx_f)
@@ -311,37 +419,36 @@ overall_conv = (total_purchases / total_views * 100) if total_views > 0 else 0.0
 bounce_rate = (total_bounces / total_ev * 100) if total_ev > 0 else 0.0
 
 k1, k2, k3, k4, k5, k6 = st.columns(6)
-k1.metric("Net Revenue", fmt_usd(net_revenue), f"{tx_f['customer_id'].nunique():,} pelanggan")
-k2.metric("Transaksi Valid", f"{total_tx:,}", f"{len(completed_tx):,} completed")
-k3.metric("AOV (Completed)", f"${aov_completed:,.2f}")
-k4.metric("Refund Rate", f"{refund_rate:.2f}%", f"{len(refund_tx):,} refund", delta_color="inverse")
-k5.metric("Overall Conversion", f"{overall_conv:.2f}%", "purchase / view")
-k6.metric("Bounce Rate", f"{bounce_rate:.2f}%", f"{total_bounces:,} bounce", delta_color="inverse")
+k1.metric("Pendapatan Bersih", fmt_usd(net_revenue), f"{tx_f['customer_id'].nunique():,} pelanggan")
+k2.metric("Total Transaksi", f"{total_tx:,}", f"{len(completed_tx):,} berhasil")
+k3.metric("Rata-rata Belanja", f"${aov_completed:,.2f}", "per transaksi berhasil")
+k4.metric("Tingkat Pengembalian", f"{refund_rate:.2f}%", f"{len(refund_tx):,} dikembalikan", delta_color="inverse")
+k5.metric("Tingkat Pembelian", f"{overall_conv:.2f}%", "dari lihat ke beli")
+k6.metric("Langsung Keluar", f"{bounce_rate:.2f}%", f"{total_bounces:,} kunjungan", delta_color="inverse")
 
 st.markdown("")
 
 # ---------------------------------------------------------------------------
-# Tabs
+# Tab Analisis (5 Tab)
 # ---------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
     [
         "📈 Ringkasan & Tren",
         "📣 Kampanye & Saluran",
-        "🔽 Funnel & Web Events",
-        "🧪 A/B Testing",
+        "🔽 Alur Belanja & Aktivitas Situs",
         "🛍️ Produk, Pelanggan & Diskon",
-        "💡 Rekomendasi Bisnis",
+        "🧪 Pengujian A/B",
     ]
 )
 
 # ---------------------------------------------------------------------------
-# TAB 1: Executive Overview & Monthly Trends
+# TAB 1: Ringkasan & Tren Bulanan
 # ---------------------------------------------------------------------------
 with tab1:
     st.subheader("Tren Penjualan Bulanan & Kesehatan Transaksi")
 
     if tx_f.empty:
-        st.warning("Tidak ada data transaksi untuk kombinasi filter saat ini.")
+        st.warning("Tidak ada data transaksi untuk pilihan penyaring saat ini.")
     else:
         monthly = (
             tx_f.groupby("year_month", as_index=False)
@@ -356,7 +463,7 @@ with tab1:
         monthly["refund_rate"] = monthly["refund_count"] / monthly["tx_count"] * 100
         monthly["month_num"] = monthly["year_month"].str[5:7].astype(int)
         monthly["season"] = np.where(
-            monthly["month_num"].isin([11, 12]), "Peak (Nov–Des)", "Regular"
+            monthly["month_num"].isin([11, 12]), "Puncak (Nov–Des)", "Normal"
         )
 
         col_l, col_r = st.columns([1.6, 1])
@@ -367,15 +474,19 @@ with tab1:
                 x="year_month",
                 y="net_revenue",
                 color="season",
-                title="Net Revenue Bulanan (Sorotan Musim Puncak Nov–Des)",
-                labels={"year_month": "Bulan", "net_revenue": "Net Revenue (USD)", "season": "Periode"},
+                title="Pendapatan Bersih Bulanan (Sorotan Musim Puncak Nov–Des)",
+                labels={
+                    "year_month": "Bulan",
+                    "net_revenue": "Pendapatan Bersih (USD)",
+                    "season": "Periode",
+                },
                 color_discrete_map={
-                    "Peak (Nov–Des)": PALETTE["accent"],
-                    "Regular": PALETTE["primary"],
+                    "Puncak (Nov–Des)": PALETTE["accent"],
+                    "Normal": PALETTE["primary"],
                 },
             )
             fig_rev.update_layout(xaxis_tickangle=-45)
-            st.plotly_chart(style_plotly(fig_rev, height=390), width="stretch")
+            st.plotly_chart(style_plotly(fig_rev, height=400), width="stretch")
 
         with col_r:
             fig_ref = go.Figure()
@@ -384,7 +495,7 @@ with tab1:
                     x=monthly["year_month"],
                     y=monthly["refund_rate"],
                     mode="lines+markers",
-                    name="Refund Rate (%)",
+                    name="Tingkat Pengembalian (%)",
                     line=dict(color=PALETTE["accent"], width=2.5),
                     marker=dict(size=6),
                 )
@@ -398,13 +509,14 @@ with tab1:
                 annotation_position="top left",
             )
             fig_ref.update_layout(
-                title="Stabilitas Refund Rate Bulanan (%)",
+                title="Stabilitas Tingkat Pengembalian Bulanan (%)",
                 xaxis_title="Bulan",
-                yaxis_title="Refund Rate (%)",
+                yaxis_title="Tingkat Pengembalian (%)",
                 xaxis_tickangle=-45,
             )
-            st.plotly_chart(style_plotly(fig_ref, height=390), width="stretch")
+            st.plotly_chart(style_plotly(fig_ref, height=400), width="stretch")
 
+        # Insight & Rekomendasi Tab 1
         peak_df = monthly[monthly["month_num"].isin([11, 12])]
         reg_df = monthly[~monthly["month_num"].isin([11, 12])]
         if not peak_df.empty and not reg_df.empty:
@@ -413,42 +525,38 @@ with tab1:
             uplift_peak = (peak_avg - reg_avg) / reg_avg * 100
             st.markdown(
                 f'<div class="insight-box">'
-                f"<b>Temuan Musiman:</b> Rata-rata <i>net revenue</i> pada bulan puncak <b>Nov–Des</b> "
-                f"mencapai <b>{fmt_usd(peak_avg)}/bulan</b>, atau <b>+{uplift_peak:.1f}% lebih tinggi</b> "
-                f"dibanding bulan reguler ({fmt_usd(reg_avg)}/bulan), sementara <i>refund rate</i> "
-                f"relatif stabil di kisaran <b>{avg_ref:.2f}%</b>."
+                f"<b>Temuan Utama & Saran:</b><br>"
+                f"• Rata-rata pendapatan bersih pada bulan puncak <b>November–Desember</b> mencapai "
+                f"<b>{fmt_usd(peak_avg)}/bulan</b>, atau <b>+{uplift_peak:.1f}% lebih tinggi</b> "
+                f"dibanding bulan normal ({fmt_usd(reg_avg)}/bulan).<br>"
+                f"• Tingkat pengembalian barang relatif stabil di kisaran <b>{avg_ref:.2f}%</b>, "
+                f"sehingga lonjakan penjualan tidak menurunkan kualitas transaksi.<br>"
+                f"• <b>Saran:</b> Siapkan stok barang dan tingkatkan anggaran promosi beberapa minggu "
+                f"sebelum memasuki bulan November–Desember agar peluang puncak penjualan tergarap maksimal."
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f'<div class="insight-box">'
+                f"<b>Temuan Utama:</b> Rata-rata pendapatan bersih pada periode terpilih adalah "
+                f"<b>{fmt_usd(monthly['net_revenue'].mean())}/bulan</b> dengan tingkat pengembalian "
+                f"rata-rata <b>{avg_ref:.2f}%</b>."
                 f"</div>",
                 unsafe_allow_html=True,
             )
 
-        with st.expander("Lihat Tabel Ringkasan Bulanan"):
-            st.dataframe(
-                monthly[["year_month", "net_revenue", "tx_count", "unique_customers", "refund_rate"]]
-                .rename(
-                    columns={
-                        "year_month": "Bulan",
-                        "net_revenue": "Net Revenue ($)",
-                        "tx_count": "Transaksi",
-                        "unique_customers": "Pelanggan Unik",
-                        "refund_rate": "Refund Rate (%)",
-                    }
-                )
-                .style.format({"Net Revenue ($)": "${:,.2f}", "Refund Rate (%)": "{:.2f}%"}),
-                width="stretch",
-                hide_index=True,
-            )
-
 # ---------------------------------------------------------------------------
-# TAB 2: Campaigns & Marketing Channels
+# TAB 2: Kampanye & Saluran Pemasaran
 # ---------------------------------------------------------------------------
 with tab2:
     st.subheader("Efektivitas Saluran Pemasaran & Kampanye")
 
     if tx_f.empty:
-        st.warning("Tidak ada data transaksi untuk kombinasi filter saat ini.")
+        st.warning("Tidak ada data transaksi untuk pilihan penyaring saat ini.")
     else:
         ch_perf = (
-            tx_f.groupby("channel", as_index=False)
+            tx_f.groupby("channel_id_label", as_index=False)
             .agg(
                 net_revenue=("gross_revenue", "sum"),
                 tx_count=("transaction_id", "count"),
@@ -465,11 +573,14 @@ with tab2:
             fig_ch = px.bar(
                 ch_perf,
                 x="net_revenue",
-                y="channel",
+                y="channel_id_label",
                 orientation="h",
-                color="channel",
-                title="Kontribusi Net Revenue per Saluran (Channel)",
-                labels={"net_revenue": "Net Revenue (USD)", "channel": "Saluran"},
+                color="channel_id_label",
+                title="Kontribusi Pendapatan Bersih per Saluran Pemasaran",
+                labels={
+                    "net_revenue": "Pendapatan Bersih (USD)",
+                    "channel_id_label": "Saluran Pemasaran",
+                },
                 color_discrete_sequence=CHANNEL_COLORS,
                 text_auto=".3s",
             )
@@ -486,24 +597,24 @@ with tab2:
                 values="net_revenue",
                 names="campaign_type",
                 hole=0.52,
-                title="Proporsi Revenue: Campaign vs Non-Campaign",
+                title="Perbandingan Pendapatan: Dengan vs Tanpa Kampanye",
                 color="campaign_type",
                 color_discrete_map={
-                    "Campaign": PALETTE["primary"],
-                    "Non-Campaign": PALETTE["warning"],
+                    "Dengan Kampanye": PALETTE["primary"],
+                    "Tanpa Kampanye": PALETTE["warning"],
                 },
             )
             fig_pie.update_traces(textinfo="percent+label")
             st.plotly_chart(style_plotly(fig_pie, height=380), width="stretch")
 
-        # Campaign-level analysis (exclude Non-Campaign / campaign_id == 0)
+        # Analisis per kampanye aktif
         active_camps = tx_f[tx_f["campaign_id"] != 0].copy()
         if active_camps.empty:
-            st.info("Filter saat ini hanya mencakup transaksi Non-Campaign (tidak ada kampanye aktif).")
+            st.info("Pilihan penyaring saat ini hanya mencakup transaksi Tanpa Kampanye.")
         else:
             camp_perf = (
                 active_camps.groupby(
-                    ["campaign_id", "channel", "objective", "target_segment", "expected_uplift"],
+                    ["campaign_id", "channel_id_label", "objective_label", "segment_label", "expected_uplift"],
                     as_index=False,
                 )
                 .agg(
@@ -513,9 +624,8 @@ with tab2:
                 )
             )
             camp_perf["refund_rate"] = camp_perf["refund_count"] / camp_perf["tx_count"] * 100
-            camp_perf["campaign_label"] = "C" + camp_perf["campaign_id"].astype(str) + " (" + camp_perf["channel"] + ")"
 
-            st.markdown("#### Korelasi `expected_uplift` vs Realisasi Kampanye")
+            st.markdown("#### Hubungan Target Kenaikan vs Realisasi Kampanye")
             col_s1, col_s2 = st.columns([1.4, 1])
 
             with col_s1:
@@ -524,13 +634,25 @@ with tab2:
                     x="expected_uplift",
                     y="net_revenue",
                     size="tx_count",
-                    color="channel",
-                    hover_data=["campaign_id", "objective", "target_segment", "tx_count", "refund_rate"],
-                    title="Expected Uplift vs Net Revenue per Kampanye",
+                    color="channel_id_label",
+                    hover_data={
+                        "campaign_id": True,
+                        "channel_id_label": True,
+                        "objective_label": True,
+                        "segment_label": True,
+                        "tx_count": True,
+                        "refund_rate": ":.2f",
+                    },
+                    title="Target Kenaikan vs Pendapatan Bersih per Kampanye",
                     labels={
-                        "expected_uplift": "Expected Uplift",
-                        "net_revenue": "Net Revenue (USD)",
-                        "channel": "Saluran",
+                        "expected_uplift": "Target Kenaikan Kampanye",
+                        "net_revenue": "Pendapatan Bersih (USD)",
+                        "channel_id_label": "Saluran Pemasaran",
+                        "campaign_id": "ID Kampanye",
+                        "objective_label": "Tujuan",
+                        "segment_label": "Target Pelanggan",
+                        "tx_count": "Jumlah Transaksi",
+                        "refund_rate": "Pengembalian (%)",
                     },
                     color_discrete_sequence=CHANNEL_COLORS,
                 )
@@ -539,35 +661,35 @@ with tab2:
             with col_s2:
                 corr_tx = camp_perf["expected_uplift"].corr(camp_perf["tx_count"])
                 corr_rev = camp_perf["expected_uplift"].corr(camp_perf["net_revenue"])
-                st.markdown("**Ringkasan Statistik Kampanye Aktif**")
+                st.markdown("**Ringkasan Kampanye Aktif**")
                 st.metric("Jumlah Kampanye Aktif", f"{len(camp_perf):,}")
-                st.metric("Korelasi Uplift vs Transaksi (r)", f"{corr_tx:.3f}" if pd.notna(corr_tx) else "-")
-                st.metric("Korelasi Uplift vs Revenue (r)", f"{corr_rev:.3f}" if pd.notna(corr_rev) else "-")
+                st.metric("Kesesuaian Target vs Transaksi", f"{corr_tx:.3f}" if pd.notna(corr_tx) else "-")
+                st.metric("Kesesuaian Target vs Pendapatan", f"{corr_rev:.3f}" if pd.notna(corr_rev) else "-")
                 st.markdown(
                     '<div class="warn-box">'
-                    "<b>Catatan Analitis:</b> Korelasi yang sangat tinggi (mendekati 1,0) "
-                    "patut divalidasi secara kritis karena dapat mencerminkan karakteristik "
-                    "generasi data sintetis."
+                    "<b>Catatan Pembacaan:</b> Nilai kesesuaian yang sangat dekat dengan 1,0 "
+                    "menunjukkan target dan hasil bergerak hampir sejalan. Hal ini perlu dicermati "
+                    "karena bisa saja dipengaruhi sifat data publik yang berupa data simulasi."
                     "</div>",
                     unsafe_allow_html=True,
                 )
 
             top_n = st.radio(
-                "Tampilkan peringkat kampanye berdasarkan Net Revenue:",
-                options=["Top 10 Kampanye", "Bottom 10 Kampanye"],
+                "Tampilkan peringkat kampanye berdasarkan pendapatan bersih:",
+                options=["10 Kampanye Tertinggi", "10 Kampanye Terendah"],
                 horizontal=True,
             )
             ranked = (
-                camp_perf.sort_values("net_revenue", ascending=(top_n.startswith("Bottom")))
+                camp_perf.sort_values("net_revenue", ascending=(top_n.endswith("Terendah")))
                 .head(10)
             )
             st.dataframe(
                 ranked[
                     [
                         "campaign_id",
-                        "channel",
-                        "objective",
-                        "target_segment",
+                        "channel_id_label",
+                        "objective_label",
+                        "segment_label",
                         "expected_uplift",
                         "tx_count",
                         "net_revenue",
@@ -576,49 +698,79 @@ with tab2:
                 ].rename(
                     columns={
                         "campaign_id": "ID",
-                        "channel": "Saluran",
-                        "objective": "Objektif",
-                        "target_segment": "Target Segmen",
-                        "expected_uplift": "Expected Uplift",
-                        "tx_count": "Transaksi",
-                        "net_revenue": "Net Revenue ($)",
-                        "refund_rate": "Refund Rate (%)",
+                        "channel_id_label": "Saluran",
+                        "objective_label": "Tujuan Kampanye",
+                        "segment_label": "Target Pelanggan",
+                        "expected_uplift": "Target Kenaikan",
+                        "tx_count": "Jumlah Transaksi",
+                        "net_revenue": "Pendapatan Bersih ($)",
+                        "refund_rate": "Pengembalian (%)",
                     }
                 ).style.format(
                     {
-                        "Expected Uplift": "{:.2f}",
-                        "Net Revenue ($)": "${:,.2f}",
-                        "Refund Rate (%)": "{:.2f}%",
+                        "Target Kenaikan": "{:.2f}",
+                        "Pendapatan Bersih ($)": "${:,.2f}",
+                        "Pengembalian (%)": "{:.2f}%",
                     }
                 ),
                 width="stretch",
                 hide_index=True,
             )
 
+        # Insight & Rekomendasi Tab 2
+        top_channels = ch_perf[
+            ch_perf["channel_id_label"] != "Tanpa Kampanye (Organik)"
+        ].sort_values("net_revenue", ascending=False)
+        camp_share_row = camp_split[camp_split["campaign_type"] == "Dengan Kampanye"]
+        camp_share_pct = (
+            camp_share_row["net_revenue"].iloc[0] / camp_split["net_revenue"].sum() * 100
+            if not camp_share_row.empty and camp_split["net_revenue"].sum() > 0
+            else 0.0
+        )
+        top_ch_text = (
+            ", ".join(
+                f"<b>{r['channel_id_label']}</b> ({fmt_usd(r['net_revenue'])})"
+                for _, r in top_channels.head(2).iterrows()
+            )
+            if not top_channels.empty
+            else "-"
+        )
+        st.markdown(
+            f'<div class="insight-box">'
+            f"<b>Temuan Utama & Saran:</b><br>"
+            f"• Transaksi <b>Dengan Kampanye</b> menyumbang <b>{camp_share_pct:.1f}%</b> dari total "
+            f"pendapatan bersih pada data yang ditampilkan.<br>"
+            f"• Saluran kampanye dengan kontribusi terbesar saat ini: {top_ch_text}.<br>"
+            f"• <b>Saran:</b> Prioritaskan anggaran promosi pada saluran dengan kontribusi tertinggi "
+            f"serta evaluasi ulang kampanye di daftar 10 terendah sebelum mengalokasikan biaya lebih besar."
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
 # ---------------------------------------------------------------------------
-# TAB 3: Funnel & Web Events Analysis
+# TAB 3: Alur Belanja & Aktivitas Situs
 # ---------------------------------------------------------------------------
 with tab3:
-    st.subheader("Corong Konversi Web (Funnel Analysis) & Performa Konten")
+    st.subheader("Alur Belanja Pengunjung & Aktivitas Situs")
 
     if ev_f.empty:
-        st.warning("Tidak ada data web events untuk kombinasi filter saat ini.")
+        st.warning("Tidak ada data aktivitas situs untuk pilihan penyaring saat ini.")
     else:
         f_camp = compute_funnel_table(ev_f, "campaign_type")
-        f_src = compute_funnel_table(ev_f, "traffic_source").sort_values(
+        f_src = compute_funnel_table(ev_f, "source_label").sort_values(
             "cart_to_purchase_%", ascending=False
         )
-        f_dev = compute_funnel_table(ev_f, "device_type").sort_values(
+        f_dev = compute_funnel_table(ev_f, "device_label").sort_values(
             "overall_conv_%", ascending=False
         )
 
         c1, c2 = st.columns([1.15, 1.15])
         with c1:
             stages = ["view", "click", "add_to_cart", "purchase"]
-            stage_labels = ["View", "Click", "Add to Cart", "Purchase"]
+            stage_labels = ["Lihat Produk", "Klik Produk", "Tambah Keranjang", "Selesai Beli"]
 
-            camp_row = f_camp[f_camp["campaign_type"] == "Campaign"]
-            non_row = f_camp[f_camp["campaign_type"] == "Non-Campaign"]
+            camp_row = f_camp[f_camp["campaign_type"] == "Dengan Kampanye"]
+            non_row = f_camp[f_camp["campaign_type"] == "Tanpa Kampanye"]
 
             camp_vals = [int(camp_row[s].iloc[0]) if not camp_row.empty else 0 for s in stages]
             non_vals = [int(non_row[s].iloc[0]) if not non_row.empty else 0 for s in stages]
@@ -629,36 +781,36 @@ with tab3:
                     out.append((vals[i] / vals[i - 1] * 100.0) if vals[i - 1] > 0 else 0.0)
                 return out
 
-            def fmt_k(v: int) -> str:
-                return f"{v / 1000:,.1f}k" if v >= 1000 else f"{v:,}"
+            def fmt_rb(v: int) -> str:
+                return f"{v / 1000:,.1f} rb" if v >= 1000 else f"{v:,}"
 
             camp_pct = pct_prev_list(camp_vals)
             non_pct = pct_prev_list(non_vals)
 
             max_val = max(camp_vals + non_vals + [1])
-            axis_lim = max_val * 1.48
+            axis_lim = max_val * 1.52
 
             fig_fun = go.Figure()
             fig_fun.add_trace(
                 go.Bar(
-                    name="Campaign",
+                    name="Dengan Kampanye",
                     y=stage_labels,
                     x=[-v for v in camp_vals],
                     orientation="h",
                     marker=dict(color=PALETTE["primary"]),
-                    hovertemplate="Campaign - %{y}: %{customdata}<extra></extra>",
-                    customdata=[f"{fmt_k(v)} ({p:.0f}%)" for v, p in zip(camp_vals, camp_pct)],
+                    hovertemplate="Dengan Kampanye - %{y}: %{customdata}<extra></extra>",
+                    customdata=[f"{fmt_rb(v)} ({p:.0f}%)" for v, p in zip(camp_vals, camp_pct)],
                 )
             )
             fig_fun.add_trace(
                 go.Bar(
-                    name="Non-Campaign",
+                    name="Tanpa Kampanye",
                     y=stage_labels,
                     x=non_vals,
                     orientation="h",
                     marker=dict(color=PALETTE["warning"]),
-                    hovertemplate="Non-Campaign - %{y}: %{customdata}<extra></extra>",
-                    customdata=[f"{fmt_k(v)} ({p:.0f}%)" for v, p in zip(non_vals, non_pct)],
+                    hovertemplate="Tanpa Kampanye - %{y}: %{customdata}<extra></extra>",
+                    customdata=[f"{fmt_rb(v)} ({p:.0f}%)" for v, p in zip(non_vals, non_pct)],
                 )
             )
 
@@ -670,7 +822,7 @@ with tab3:
                     dict(
                         x=-v_c - max_val * 0.03,
                         y=y_lbl,
-                        text=f"{fmt_k(v_c)} ({p_c:.0f}%)",
+                        text=f"{fmt_rb(v_c)} ({p_c:.0f}%)",
                         xanchor="right",
                         yanchor="middle",
                         showarrow=False,
@@ -681,7 +833,7 @@ with tab3:
                     dict(
                         x=v_n + max_val * 0.03,
                         y=y_lbl,
-                        text=f"{fmt_k(v_n)} ({p_n:.0f}%)",
+                        text=f"{fmt_rb(v_n)} ({p_n:.0f}%)",
                         xanchor="left",
                         yanchor="middle",
                         showarrow=False,
@@ -690,7 +842,7 @@ with tab3:
                 )
 
             fig_fun.update_layout(
-                title="Funnel Konversi: Campaign vs Non-Campaign",
+                title="Alur Belanja: Dengan Kampanye vs Tanpa Kampanye",
                 barmode="overlay",
                 yaxis=dict(categoryorder="array", categoryarray=list(reversed(stage_labels))),
                 xaxis=dict(
@@ -704,33 +856,33 @@ with tab3:
             )
             fig_fun = style_plotly(fig_fun, height=420)
             fig_fun.update_layout(
-                margin=dict(l=95, r=95, t=75, b=25),
+                margin=dict(l=110, r=95, t=75, b=25),
                 legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="right", x=1),
             )
             st.plotly_chart(fig_fun, width="stretch")
 
         with c2:
             src_melt = f_src.melt(
-                id_vars="traffic_source",
+                id_vars="source_label",
                 value_vars=["view_to_click_%", "click_to_cart_%", "cart_to_purchase_%", "overall_conv_%"],
                 var_name="Tahap",
-                value_name="Rasio (%)",
+                value_name="Persentase (%)",
             )
             stage_name_map = {
-                "view_to_click_%": "View → Click",
-                "click_to_cart_%": "Click → Cart",
-                "cart_to_purchase_%": "Cart → Purchase",
-                "overall_conv_%": "Overall (View → Purchase)",
+                "view_to_click_%": "Lihat → Klik",
+                "click_to_cart_%": "Klik → Keranjang",
+                "cart_to_purchase_%": "Keranjang → Beli",
+                "overall_conv_%": "Keseluruhan (Lihat → Beli)",
             }
             src_melt["Tahap"] = src_melt["Tahap"].map(stage_name_map)
             fig_src = px.bar(
                 src_melt,
-                x="traffic_source",
-                y="Rasio (%)",
+                x="source_label",
+                y="Persentase (%)",
                 color="Tahap",
                 barmode="group",
-                title="Rasio Konversi per Sumber Trafik (Traffic Source)",
-                labels={"traffic_source": "Sumber Trafik", "Rasio (%)": "Rasio Konversi (%)"},
+                title="Persentase Lanjut Belanja per Asal Pengunjung",
+                labels={"source_label": "Asal Pengunjung", "Persentase (%)": "Persentase (%)"},
                 color_discrete_sequence=[
                     PALETTE["light"],
                     PALETTE["secondary"],
@@ -740,23 +892,13 @@ with tab3:
             )
             st.plotly_chart(style_plotly(fig_src, height=400), width="stretch")
 
-        st.markdown(
-            '<div class="warn-box">'
-            "<b>Titik Drop-Off Kritis:</b> Perhatikan kontras tajam pada tahap "
-            "<b>Add to Cart → Purchase</b> antara trafik <b>Campaign</b> vs "
-            "<b>Non-Campaign / Organik / Direct</b>. Ini menjadi peluang utama "
-            "untuk strategi <i>abandoned cart recovery</i> dan optimasi halaman checkout."
-            "</div>",
-            unsafe_allow_html=True,
-        )
-
         col_t1, col_t2 = st.columns([1.3, 1])
         with col_t1:
-            st.markdown("#### Detail Funnel per Sumber Trafik")
+            st.markdown("#### Rincian Alur Belanja per Asal Pengunjung")
             st.dataframe(
                 f_src[
                     [
-                        "traffic_source",
+                        "source_label",
                         "view",
                         "click",
                         "add_to_cart",
@@ -767,20 +909,20 @@ with tab3:
                     ]
                 ].rename(
                     columns={
-                        "traffic_source": "Traffic Source",
-                        "view": "View",
-                        "click": "Click",
-                        "add_to_cart": "Add to Cart",
-                        "purchase": "Purchase",
-                        "cart_to_purchase_%": "Cart→Buy (%)",
-                        "overall_conv_%": "Overall (%)",
-                        "bounce_rate_%": "Bounce (%)",
+                        "source_label": "Asal Pengunjung",
+                        "view": "Lihat Produk",
+                        "click": "Klik Produk",
+                        "add_to_cart": "Tambah Keranjang",
+                        "purchase": "Selesai Beli",
+                        "cart_to_purchase_%": "Keranjang→Beli (%)",
+                        "overall_conv_%": "Tingkat Beli (%)",
+                        "bounce_rate_%": "Langsung Keluar (%)",
                     }
                 ).style.format(
                     {
-                        "Cart→Buy (%)": "{:.2f}%",
-                        "Overall (%)": "{:.2f}%",
-                        "Bounce (%)": "{:.2f}%",
+                        "Keranjang→Beli (%)": "{:.2f}%",
+                        "Tingkat Beli (%)": "{:.2f}%",
+                        "Langsung Keluar (%)": "{:.2f}%",
                     }
                 ),
                 width="stretch",
@@ -788,224 +930,75 @@ with tab3:
             )
 
         with col_t2:
-            st.markdown("#### Performa per Tipe Perangkat")
+            st.markdown("#### Kinerja per Perangkat Pengunjung")
+            dev_melt = f_dev.melt(
+                id_vars="device_label",
+                value_vars=["overall_conv_%", "bounce_rate_%"],
+                var_name="Metrik",
+                value_name="Persentase (%)",
+            )
+            dev_melt["Metrik"] = dev_melt["Metrik"].map(
+                {
+                    "overall_conv_%": "Tingkat Pembelian (%)",
+                    "bounce_rate_%": "Langsung Keluar (%)",
+                }
+            )
             fig_dev = px.bar(
-                f_dev,
-                x="device_type",
-                y=["overall_conv_%", "bounce_rate_%"],
+                dev_melt,
+                x="device_label",
+                y="Persentase (%)",
+                color="Metrik",
                 barmode="group",
-                title="Overall Conversion vs Bounce Rate per Device",
-                labels={"device_type": "Device", "value": "Persentase (%)", "variable": "Metrik"},
+                title="Tingkat Pembelian vs Langsung Keluar",
+                labels={
+                    "device_label": "Perangkat",
+                    "Persentase (%)": "Persentase (%)",
+                },
                 color_discrete_map={
-                    "overall_conv_%": PALETTE["success"],
-                    "bounce_rate_%": PALETTE["accent"],
+                    "Tingkat Pembelian (%)": PALETTE["success"],
+                    "Langsung Keluar (%)": PALETTE["accent"],
                 },
             )
-            st.plotly_chart(style_plotly(fig_dev, height=300), width="stretch")
+            st.plotly_chart(style_plotly(fig_dev, height=320), width="stretch")
+
+        # Insight & Rekomendasi Tab 3
+        c_rate = float(camp_row["cart_to_purchase_%"].iloc[0]) if not camp_row.empty else 0.0
+        n_rate = float(non_row["cart_to_purchase_%"].iloc[0]) if not non_row.empty else 0.0
+        low_src = f_src.iloc[-1] if not f_src.empty else None
+        low_src_text = (
+            f"<b>{low_src['source_label']}</b> ({low_src['cart_to_purchase_%']:.2f}%)"
+            if low_src is not None
+            else "-"
+        )
+        st.markdown(
+            f'<div class="warn-box">'
+            f"<b>Temuan Utama & Saran:</b><br>"
+            f"• Penurunan terbesar terjadi pada tahap <b>Tambah Keranjang → Selesai Beli</b>: "
+            f"pengunjung <b>Dengan Kampanye</b> mencapai <b>{c_rate:.2f}%</b>, sedangkan pengunjung "
+            f"<b>Tanpa Kampanye</b> hanya <b>{n_rate:.2f}%</b> (terendah pada asal pengunjung {low_src_text}).<br>"
+            f"• <b>Saran:</b> Kirim pengingat otomatis untuk keranjang yang ditinggalkan, sederhanakan "
+            f"langkah pembayaran, dan tampilkan perkiraan ongkos kirim sejak awal agar calon pembeli tidak batal di tahap akhir."
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
 # ---------------------------------------------------------------------------
-# TAB 4: A/B Testing Panel
+# TAB 4: Produk, Pelanggan & Dampak Diskon
 # ---------------------------------------------------------------------------
 with tab4:
-    st.subheader("Evaluasi A/B Testing (`experiment_group`)")
-
-    st.markdown(
-        "Uji eksperimen A/B membandingkan performa versi standar website (**Control**) "
-        "dengan dua versi alternatif (**Variant_A** dan **Variant_B**) pada pengunjung berbeda "
-        "untuk mengetahui versi mana yang paling efektif mendorong pembelian."
-    )
-    g1, g2, g3 = st.columns(3)
-    with g1:
-        st.info(
-            "**`Control` (Baseline)**\n\n"
-            "Kelompok pembanding yang menerima **tampilan/alur standar saat ini**. "
-            "Digunakan sebagai patokan dasar untuk mengukur seberapa besar perubahan pada varian baru."
-        )
-    with g2:
-        st.info(
-            "**`Variant_A` (Uji Alternatif 1)**\n\n"
-            "Kelompok eksperimen pertama yang menerima **modifikasi pengalaman pengguna** "
-            "dibanding `Control`, lalu diukur kenaikan konversi dan perubahan *bounce rate*-nya."
-        )
-    with g3:
-        st.info(
-            "**`Variant_B` (Uji Alternatif 2)**\n\n"
-            "Kelompok eksperimen kedua yang menerima **modifikasi alternatif lain** "
-            "dibanding `Control` dan `Variant_A`. Pada data ini, pembeda utamanya tampak paling "
-            "kuat pada tahap penyelesaian *checkout* (`Add to Cart → Purchase`)."
-        )
-    st.caption(
-        "ℹ️ **Catatan Keterbatasan Data:** Dataset publik Kaggle ini hanya mencantumkan label "
-        "`experiment_group` (`Control`, `Variant_A`, `Variant_B`) tanpa metadata detail perubahan "
-        "UI/fitur/teks spesifik yang diuji di tiap varian. Oleh karena itu, perbandingan dilakukan "
-        "secara objektif berdasarkan hasil metrik perilaku pengguna."
-    )
-
-    if ev_f.empty:
-        st.warning("Tidak ada data web events untuk kombinasi filter saat ini.")
-    else:
-        ab_df = compute_funnel_table(ev_f, "experiment_group")
-        if "Control" not in ab_df["experiment_group"].values:
-            st.warning("Kelompok `Control` tidak tersedia pada filter saat ini untuk uji perbandingan.")
-        else:
-            ctrl = ab_df[ab_df["experiment_group"] == "Control"].iloc[0]
-            ctrl_total_ev = ctrl[["view", "click", "add_to_cart", "purchase", "bounce"]].sum()
-
-            results = []
-            for _, row in ab_df.iterrows():
-                grp = row["experiment_group"]
-                row_total_ev = row[["view", "click", "add_to_cart", "purchase", "bounce"]].sum()
-                if grp == "Control":
-                    results.append(
-                        {
-                            "Group": grp,
-                            "Views": int(row["view"]),
-                            "Purchases": int(row["purchase"]),
-                            "Overall Conv (%)": row["overall_conv_%"],
-                            "Lift vs Control (%)": 0.0,
-                            "z-score": 0.0,
-                            "p-value": "-",
-                            "Signifikan (α=0.05)": "Baseline",
-                            "Cart→Buy (%)": row["cart_to_purchase_%"],
-                            "Bounce Rate (%)": row["bounce_rate_%"],
-                            "Bounce z-score": 0.0,
-                        }
-                    )
-                else:
-                    z_conv, p_conv, lift_conv = two_prop_ztest(
-                        ctrl["purchase"], ctrl["view"], row["purchase"], row["view"]
-                    )
-                    z_bnc, _, _ = two_prop_ztest(
-                        ctrl["bounce"], ctrl_total_ev, row["bounce"], row_total_ev
-                    )
-                    results.append(
-                        {
-                            "Group": grp,
-                            "Views": int(row["view"]),
-                            "Purchases": int(row["purchase"]),
-                            "Overall Conv (%)": row["overall_conv_%"],
-                            "Lift vs Control (%)": lift_conv,
-                            "z-score": z_conv,
-                            "p-value": fmt_p_value(p_conv),
-                            "Signifikan (α=0.05)": "Ya ✅" if p_conv < 0.05 else "Tidak",
-                            "Cart→Buy (%)": row["cart_to_purchase_%"],
-                            "Bounce Rate (%)": row["bounce_rate_%"],
-                            "Bounce z-score": z_bnc,
-                        }
-                    )
-
-            res_df = pd.DataFrame(results).sort_values("Overall Conv (%)", ascending=False)
-
-            # Winner highlight cards
-            cols = st.columns(len(res_df))
-            for idx, (_, r) in enumerate(res_df.iterrows()):
-                delta_str = (
-                    "Baseline"
-                    if r["Group"] == "Control"
-                    else f"{r['Lift vs Control (%)']:+.2f}% lift (p {r['p-value']})"
-                )
-                cols[idx].metric(
-                    f"Group: {r['Group']}",
-                    f"{r['Overall Conv (%)']:.2f}%",
-                    delta_str,
-                )
-
-            c1, c2 = st.columns([1.2, 1])
-            with c1:
-                ab_melt = res_df.melt(
-                    id_vars="Group",
-                    value_vars=["Overall Conv (%)", "Cart→Buy (%)", "Bounce Rate (%)"],
-                    var_name="Metrik",
-                    value_name="Nilai (%)",
-                )
-                fig_ab = px.bar(
-                    ab_melt,
-                    x="Metrik",
-                    y="Nilai (%)",
-                    color="Group",
-                    barmode="group",
-                    text_auto=".2f",
-                    title="Perbandingan Metrik Utama per Kelompok Eksperimen",
-                    color_discrete_map={
-                        "Control": PALETTE["muted"],
-                        "Variant_A": PALETTE["secondary"],
-                        "Variant_B": PALETTE["success"],
-                    },
-                )
-                st.plotly_chart(style_plotly(fig_ab, height=380), width="stretch")
-
-            with c2:
-                st.markdown("#### Uji Hipotesis (Two-Proportion z-test)")
-                st.dataframe(
-                    res_df[
-                        [
-                            "Group",
-                            "Views",
-                            "Purchases",
-                            "Overall Conv (%)",
-                            "Lift vs Control (%)",
-                            "z-score",
-                            "p-value",
-                            "Signifikan (α=0.05)",
-                        ]
-                    ].style.format(
-                        {
-                            "Overall Conv (%)": "{:.2f}%",
-                            "Lift vs Control (%)": "{:+.2f}%",
-                            "z-score": "{:.2f}",
-                        }
-                    ),
-                    width="stretch",
-                    hide_index=True,
-                )
-                st.caption(
-                    "Metode: *two-sided two-proportion z-test* terhadap `Control` pada tingkat "
-                    "signifikansi α = 0,05. Metrik dihitung ulang otomatis mengikuti filter "
-                    "`Tahun`, `Device`, dan `Traffic Source`."
-                )
-
-            # Segment consistency check (device_type)
-            with st.expander("Cek Konsistensi A/B Test per Tipe Perangkat (Simpson's Paradox Check)"):
-                seg = compute_funnel_table(ev_f, ["device_type", "experiment_group"])
-                if not seg.empty:
-                    fig_seg = px.bar(
-                        seg,
-                        x="device_type",
-                        y="overall_conv_%",
-                        color="experiment_group",
-                        barmode="group",
-                        text_auto=".2f",
-                        title="Overall Conversion per Device & Kelompok Eksperimen",
-                        labels={
-                            "device_type": "Device",
-                            "overall_conv_%": "Overall Conversion (%)",
-                            "experiment_group": "Group",
-                        },
-                        color_discrete_map={
-                            "Control": PALETTE["muted"],
-                            "Variant_A": PALETTE["secondary"],
-                            "Variant_B": PALETTE["success"],
-                        },
-                    )
-                    st.plotly_chart(style_plotly(fig_seg, height=340), width="stretch")
-
-# ---------------------------------------------------------------------------
-# TAB 5: Products, Customers & Discount Impact
-# ---------------------------------------------------------------------------
-with tab5:
-    st.subheader("Segmentasi Produk, Pelanggan & Efektivitas Diskon")
+    st.subheader("Segmentasi Produk, Pelanggan & Dampak Diskon")
 
     if tx_f.empty:
-        st.warning("Tidak ada data transaksi untuk kombinasi filter saat ini.")
+        st.warning("Tidak ada data transaksi untuk pilihan penyaring saat ini.")
     else:
         c1, c2 = st.columns([1.2, 1])
         with c1:
             cat_prem = (
-                tx_f.groupby(["category", "premium_label"], as_index=False)["gross_revenue"]
+                tx_f.groupby(["category_label", "premium_label"], as_index=False)["gross_revenue"]
                 .sum()
             )
             cat_order = (
-                cat_prem.groupby("category")["gross_revenue"]
+                cat_prem.groupby("category_label")["gross_revenue"]
                 .sum()
                 .sort_values(ascending=True)
                 .index.tolist()
@@ -1013,15 +1006,15 @@ with tab5:
             fig_cat = px.bar(
                 cat_prem,
                 x="gross_revenue",
-                y="category",
+                y="category_label",
                 color="premium_label",
                 orientation="h",
-                category_orders={"category": cat_order},
-                title="Net Revenue per Kategori (Premium vs Reguler)",
+                category_orders={"category_label": cat_order},
+                title="Pendapatan Bersih per Kategori (Premium vs Reguler)",
                 labels={
-                    "gross_revenue": "Net Revenue (USD)",
-                    "category": "Kategori",
-                    "premium_label": "Segmen Produk",
+                    "gross_revenue": "Pendapatan Bersih (USD)",
+                    "category_label": "Kategori Produk",
+                    "premium_label": "Kelas Produk",
                 },
                 color_discrete_map={
                     "Premium": PALETTE["primary"],
@@ -1032,17 +1025,17 @@ with tab5:
 
         with c2:
             ctry = (
-                tx_f.groupby("country", as_index=False)
+                tx_f.groupby("country_label", as_index=False)
                 .agg(net_revenue=("gross_revenue", "sum"), tx_count=("transaction_id", "count"))
                 .sort_values("net_revenue", ascending=False)
             )
             fig_ctry = px.bar(
                 ctry,
-                x="country",
+                x="country_label",
                 y="net_revenue",
                 text_auto=".3s",
-                title="Net Revenue per Negara Pelanggan",
-                labels={"country": "Negara", "net_revenue": "Net Revenue (USD)"},
+                title="Pendapatan Bersih per Negara Pelanggan",
+                labels={"country_label": "Negara", "net_revenue": "Pendapatan Bersih (USD)"},
                 color_discrete_sequence=[PALETTE["secondary"]],
             )
             st.plotly_chart(style_plotly(fig_ctry, height=370), width="stretch")
@@ -1050,10 +1043,10 @@ with tab5:
         st.markdown("---")
         c3, c4 = st.columns([1, 1.25])
         with c3:
-            tier_order = ["Bronze", "Silver", "Gold", "Platinum"]
-            existing_tiers = [t for t in tier_order if t in tx_f["loyalty_tier"].unique()]
+            tier_order = ["Perunggu", "Perak", "Emas", "Platinum"]
+            existing_tiers = [t for t in tier_order if t in tx_f["loyalty_label"].unique()]
             loy = (
-                tx_f.groupby("loyalty_tier", as_index=False)
+                tx_f.groupby("loyalty_label", as_index=False)
                 .agg(
                     net_revenue=("gross_revenue", "sum"),
                     aov=("gross_revenue", "mean"),
@@ -1062,12 +1055,12 @@ with tab5:
             )
             fig_loy = px.bar(
                 loy,
-                x="loyalty_tier",
+                x="loyalty_label",
                 y="net_revenue",
-                category_orders={"loyalty_tier": existing_tiers},
+                category_orders={"loyalty_label": existing_tiers},
                 text_auto=".3s",
-                title="Net Revenue berdasarkan Loyalty Tier",
-                labels={"loyalty_tier": "Loyalty Tier", "net_revenue": "Net Revenue (USD)"},
+                title="Pendapatan Bersih per Tingkat Loyalitas",
+                labels={"loyalty_label": "Tingkat Loyalitas", "net_revenue": "Pendapatan Bersih (USD)"},
                 color_discrete_sequence=[PALETTE["success"]],
             )
             st.plotly_chart(style_plotly(fig_loy, height=350), width="stretch")
@@ -1089,7 +1082,7 @@ with tab5:
                 go.Bar(
                     x=disc_agg["disc_pct"].astype(str) + "%",
                     y=disc_agg["aov"],
-                    name="AOV (USD)",
+                    name="Rata-rata Belanja ($)",
                     marker_color=PALETTE["primary"],
                     yaxis="y",
                 )
@@ -1098,7 +1091,7 @@ with tab5:
                 go.Scatter(
                     x=disc_agg["disc_pct"].astype(str) + "%",
                     y=disc_agg["avg_qty"],
-                    name="Rata-rata Item / Transaksi",
+                    name="Rata-rata Jumlah Barang",
                     mode="lines+markers",
                     line=dict(color=PALETTE["accent"], width=2.5),
                     marker=dict(size=8),
@@ -1106,80 +1099,248 @@ with tab5:
                 )
             )
             fig_disc.update_layout(
-                title="Dampak Besaran Diskon terhadap AOV & Jumlah Item",
-                xaxis_title="Diskon (%)",
-                yaxis=dict(title="AOV (USD)"),
-                yaxis2=dict(title="Avg Qty / Transaksi", overlaying="y", side="right", range=[0, 2.5]),
+                title="Dampak Diskon terhadap Nilai Belanja & Jumlah Barang",
+                xaxis_title="Besaran Diskon (%)",
+                yaxis=dict(title="Rata-rata Belanja (USD)"),
+                yaxis2=dict(
+                    title="Rata-rata Barang / Transaksi",
+                    overlaying="y",
+                    side="right",
+                    range=[0, 2.5],
+                ),
             )
             st.plotly_chart(style_plotly(fig_disc, height=350), width="stretch")
 
+        # Insight & Rekomendasi Tab 4
         prem_rev = tx_f[tx_f["is_premium"] == 1]["gross_revenue"].sum()
-        prem_share = (prem_rev / net_revenue * 100) if net_revenue > 0 else 0
+        prem_share = (prem_rev / net_revenue * 100) if net_revenue > 0 else 0.0
+        top_cat = cat_prem.groupby("category_label")["gross_revenue"].sum().idxmax()
         st.markdown(
             f'<div class="insight-box">'
-            f"<b>Insight Produk & Diskon:</b> Produk <b>Premium</b> menyumbang "
-            f"<b>{prem_share:.1f}%</b> dari total <i>net revenue</i> terfilter ({fmt_usd(prem_rev)}). "
-            f"Sementara itu, peningkatan diskon tidak secara otomatis mendorong kenaikan jumlah "
-            f"barang per transaksi, sehingga diskon tinggi berisiko menggerus margin."
+            f"<b>Temuan Utama & Saran:</b><br>"
+            f"• Produk <b>Premium</b> menopang <b>{prem_share:.1f}%</b> dari total pendapatan bersih "
+            f"({fmt_usd(prem_rev)}), dengan kategori penyumbang terbesar yaitu <b>{top_cat}</b>.<br>"
+            f"• Diskon yang lebih tinggi tidak otomatis membuat pelanggan membeli lebih banyak barang "
+            f"per transaksi, tetapi justru menurunkan rata-rata nilai belanja.<br>"
+            f"• <b>Saran:</b> Kurangi diskon merata yang terlalu besar. Ganti dengan penawaran paket "
+            f"(bundling), syarat minimal belanja, atau keuntungan khusus bagi pelanggan dengan tingkat loyalitas tinggi."
             f"</div>",
             unsafe_allow_html=True,
         )
 
 # ---------------------------------------------------------------------------
-# TAB 6: Recommendations & Export
+# TAB 5: Pengujian A/B (Tab Terakhir)
 # ---------------------------------------------------------------------------
-with tab6:
-    st.subheader("Rekomendasi Bisnis Strategis & Ekspor Ringkasan")
+with tab5:
+    st.subheader("Evaluasi Pengujian Dua Versi Situs (Pengujian A/B)")
 
-    r1, r2 = st.columns(2)
-    with r1:
-        st.markdown(
-            """
-            #### 1. Tutup Kebocoran *Cart-to-Purchase* (Organik & Direct)
-            - *Temuan*: Konversi `add_to_cart → purchase` trafik Non-Campaign/Organik & Direct sangat rendah dibanding trafik Campaign.
-            - *Aksi*: Implementasikan alur *abandoned cart recovery* (email/notifikasi otomatis + pengingat stok), sederhanakan proses checkout, dan tampilkan estimasi ongkir lebih awal.
-
-            #### 2. Rollout Penuh `Variant_B`
-            - *Temuan*: Uji *two-proportion z-test* membuktikan `Variant_B` meningkatkan *overall conversion* secara signifikan ($p < 0{,}001$) sekaligus menekan *bounce rate*.
-            - *Aksi*: Jadikan `Variant_B` sebagai tampilan default situs sambil memantau konsistensi performa per tipe perangkat (*Desktop/Mobile/Tablet*).
-            """
+    st.markdown(
+        "Pengujian A/B membandingkan kinerja tampilan standar situs (**Versi Standar**) "
+        "dengan dua versi percobaan (**Versi Uji A** dan **Versi Uji B**) pada kelompok "
+        "pengunjung yang berbeda untuk melihat versi mana yang paling mendorong pembelian."
+    )
+    g1, g2, g3 = st.columns(3)
+    with g1:
+        st.info(
+            "**Versi Standar (Patokan Awal)**\n\n"
+            "Kelompok pembanding yang menerima tampilan dan alur belanja normal saat ini. "
+            "Digunakan sebagai dasar untuk mengukur apakah versi baru lebih baik."
         )
-
-    with r2:
-        st.markdown(
-            """
-            #### 3. Fokus Anggaran pada Saluran Efektif & Puncak Nov–Des
-            - *Temuan*: **Affiliate** dan **Paid Search** menjadi kontributor revenue terbesar, dengan lonjakan musiman konsisten setiap **November–Desember**.
-            - *Aksi*: Tingkatkan alokasi anggaran kampanye pada Q4 (terutama **Email**, **Paid Search**, dan **Affiliate**) jauh sebelum periode puncak.
-
-            #### 4. Ganti Diskon *Blanket* Tinggi dengan Promo Terarah Produk Premium
-            - *Temuan*: Produk **Premium** menopang **>77% net revenue**, sedangkan diskon tinggi (15%–20%) tidak menaikkan jumlah item per transaksi namun menurunkan AOV.
-            - *Aksi*: Alihkan diskon merata menjadi *bundling*, *minimum spend threshold*, atau insentif khusus segmen loyalitas tinggi.
-            """
+    with g2:
+        st.info(
+            "**Versi Uji A (Percobaan 1)**\n\n"
+            "Kelompok pengunjung yang menerima perubahan pertama pada tampilan atau alur situs, "
+            "lalu dibandingkan tingkat pembelian dan kunjungan yang langsung keluar."
         )
+    with g3:
+        st.info(
+            "**Versi Uji B (Percobaan 2)**\n\n"
+            "Kelompok pengunjung yang menerima perubahan alternatif kedua. "
+            "Pada data ini, keunggulan utamanya tampak paling jelas pada tahap penyelesaian pembelian."
+        )
+    st.caption(
+        "ℹ️ **Catatan Keterbatasan Data:** Sumber data publik ini tidak memuat rincian bagian "
+        "tampilan, tombol, atau kalimat spesifik yang diubah pada masing-masing versi. Karena itu, "
+        "perbandingan dilakukan murni berdasarkan hasil perilaku pengunjung."
+    )
 
-    st.markdown("---")
-    st.markdown("#### Unduh Data Ringkasan Sesuai Filter")
-    col_d1, col_d2 = st.columns(2)
-    with col_d1:
-        st.download_button(
-            label="⬇️ Unduh Data Transaksi Terfilter (CSV)",
-            data=tx_f.to_csv(index=False).encode("utf-8"),
-            file_name="filtered_transactions.csv",
-            mime="text/csv",
-            disabled=tx_f.empty,
-        )
-    with col_d2:
-        st.download_button(
-            label="⬇️ Unduh Ringkasan Web Events Terfilter (CSV)",
-            data=ev_f.to_csv(index=False).encode("utf-8"),
-            file_name="filtered_events_summary.csv",
-            mime="text/csv",
-            disabled=ev_f.empty,
-        )
+    if ev_f.empty:
+        st.warning("Tidak ada data aktivitas situs untuk pilihan penyaring saat ini.")
+    else:
+        ab_df = compute_funnel_table(ev_f, "group_label")
+        if "Versi Standar" not in ab_df["group_label"].values:
+            st.warning("Data Versi Standar tidak tersedia pada pilihan penyaring saat ini.")
+        else:
+            ctrl = ab_df[ab_df["group_label"] == "Versi Standar"].iloc[0]
+            ctrl_total_ev = ctrl[["view", "click", "add_to_cart", "purchase", "bounce"]].sum()
+
+            results = []
+            for _, row in ab_df.iterrows():
+                grp = row["group_label"]
+                row_total_ev = row[["view", "click", "add_to_cart", "purchase", "bounce"]].sum()
+                if grp == "Versi Standar":
+                    results.append(
+                        {
+                            "Versi Situs": grp,
+                            "Jumlah Lihat": int(row["view"]),
+                            "Jumlah Beli": int(row["purchase"]),
+                            "Tingkat Pembelian (%)": row["overall_conv_%"],
+                            "Selisih vs Standar (%)": 0.0,
+                            "Skor Uji (z)": 0.0,
+                            "Peluang Kebetulan": "-",
+                            "Terbukti Berbeda?": "Patokan Awal",
+                            "Keranjang → Beli (%)": row["cart_to_purchase_%"],
+                            "Langsung Keluar (%)": row["bounce_rate_%"],
+                            "p_raw": 1.0,
+                        }
+                    )
+                else:
+                    z_conv, p_conv, lift_conv = two_prop_ztest(
+                        ctrl["purchase"], ctrl["view"], row["purchase"], row["view"]
+                    )
+                    results.append(
+                        {
+                            "Versi Situs": grp,
+                            "Jumlah Lihat": int(row["view"]),
+                            "Jumlah Beli": int(row["purchase"]),
+                            "Tingkat Pembelian (%)": row["overall_conv_%"],
+                            "Selisih vs Standar (%)": lift_conv,
+                            "Skor Uji (z)": z_conv,
+                            "Peluang Kebetulan": fmt_p_value(p_conv),
+                            "Terbukti Berbeda?": "Ya ✅" if p_conv < 0.05 else "Tidak",
+                            "Keranjang → Beli (%)": row["cart_to_purchase_%"],
+                            "Langsung Keluar (%)": row["bounce_rate_%"],
+                            "p_raw": p_conv,
+                        }
+                    )
+
+            res_df = pd.DataFrame(results).sort_values("Tingkat Pembelian (%)", ascending=False)
+
+            # Kartu perbandingan tiap versi
+            cols = st.columns(len(res_df))
+            for idx, (_, r) in enumerate(res_df.iterrows()):
+                delta_str = (
+                    "Patokan Awal"
+                    if r["Versi Situs"] == "Versi Standar"
+                    else f"{r['Selisih vs Standar (%)']:+.2f}% dibanding standar"
+                )
+                cols[idx].metric(
+                    r["Versi Situs"],
+                    f"{r['Tingkat Pembelian (%)']:.2f}%",
+                    delta_str,
+                )
+
+            c1, c2 = st.columns([1.2, 1])
+            with c1:
+                ab_melt = res_df.melt(
+                    id_vars="Versi Situs",
+                    value_vars=["Tingkat Pembelian (%)", "Keranjang → Beli (%)", "Langsung Keluar (%)"],
+                    var_name="Ukuran Kinerja",
+                    value_name="Nilai (%)",
+                )
+                fig_ab = px.bar(
+                    ab_melt,
+                    x="Ukuran Kinerja",
+                    y="Nilai (%)",
+                    color="Versi Situs",
+                    barmode="group",
+                    text_auto=".2f",
+                    title="Perbandingan Kinerja Utama per Versi Situs",
+                    color_discrete_map={
+                        "Versi Standar": PALETTE["muted"],
+                        "Versi Uji A": PALETTE["secondary"],
+                        "Versi Uji B": PALETTE["success"],
+                    },
+                )
+                st.plotly_chart(style_plotly(fig_ab, height=380), width="stretch")
+
+            with c2:
+                st.markdown("#### Ringkasan Hasil Uji Statistik")
+                st.dataframe(
+                    res_df[
+                        [
+                            "Versi Situs",
+                            "Jumlah Lihat",
+                            "Jumlah Beli",
+                            "Tingkat Pembelian (%)",
+                            "Selisih vs Standar (%)",
+                            "Skor Uji (z)",
+                            "Peluang Kebetulan",
+                            "Terbukti Berbeda?",
+                        ]
+                    ].style.format(
+                        {
+                            "Tingkat Pembelian (%)": "{:.2f}%",
+                            "Selisih vs Standar (%)": "{:+.2f}%",
+                            "Skor Uji (z)": "{:.2f}",
+                        }
+                    ),
+                    width="stretch",
+                    hide_index=True,
+                )
+                st.caption(
+                    "Metode: uji beda proporsi dua sisi terhadap **Versi Standar**. "
+                    "Perbedaan dianggap **terbukti nyata** bila peluang kebetulan di bawah 0,05 (5%). "
+                    "Seluruh angka dihitung ulang mengikuti penyaring Tahun, Perangkat, dan Asal Pengunjung."
+                )
+
+            # Pemeriksaan konsistensi per perangkat
+            with st.expander("Cek Konsistensi Hasil per Perangkat Pengunjung"):
+                st.caption(
+                    "Pemeriksaan ini memastikan versi pemenang tetap unggul di semua jenis perangkat, "
+                    "bukan hanya terlihat bagus saat digabung."
+                )
+                seg = compute_funnel_table(ev_f, ["device_label", "group_label"])
+                if not seg.empty:
+                    fig_seg = px.bar(
+                        seg,
+                        x="device_label",
+                        y="overall_conv_%",
+                        color="group_label",
+                        barmode="group",
+                        text_auto=".2f",
+                        title="Tingkat Pembelian per Perangkat & Versi Situs",
+                        labels={
+                            "device_label": "Perangkat",
+                            "overall_conv_%": "Tingkat Pembelian (%)",
+                            "group_label": "Versi Situs",
+                        },
+                        color_discrete_map={
+                            "Versi Standar": PALETTE["muted"],
+                            "Versi Uji A": PALETTE["secondary"],
+                            "Versi Uji B": PALETTE["success"],
+                        },
+                    )
+                    st.plotly_chart(style_plotly(fig_seg, height=340), width="stretch")
+
+            # Insight & Rekomendasi Tab 5
+            winner = res_df.iloc[0]
+            if winner["Versi Situs"] != "Versi Standar" and winner["p_raw"] < 0.05:
+                st.markdown(
+                    f'<div class="insight-box">'
+                    f"<b>Temuan Utama & Saran:</b><br>"
+                    f"• <b>{winner['Versi Situs']}</b> mencatat tingkat pembelian tertinggi sebesar "
+                    f"<b>{winner['Tingkat Pembelian (%)']:.2f}%</b> "
+                    f"(<b>{winner['Selisih vs Standar (%)']:+.2f}%</b> dibanding Versi Standar) "
+                    f"dengan tingkat kunjungan langsung keluar <b>{winner['Langsung Keluar (%)']:.2f}%</b>.<br>"
+                    f"• Secara statistik, perbedaan ini <b>terbukti nyata</b> (bukan faktor kebetulan).<br>"
+                    f"• <b>Saran:</b> Terapkan <b>{winner['Versi Situs']}</b> sebagai tampilan utama situs "
+                    f"secara bertahap sambil terus memantau kinerjanya di komputer, ponsel, dan tablet."
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    '<div class="insight-box">'
+                    "<b>Temuan Utama & Saran:</b> Pada kombinasi penyaring saat ini belum ada versi uji "
+                    "yang terbukti unggul secara statistik dibanding Versi Standar. Pertahankan Versi Standar "
+                    "dan kumpulkan data pengujian tambahan."
+                    "</div>",
+                    unsafe_allow_html=True,
+                )
 
 st.markdown("---")
 st.caption(
-    "Capstone Project Data Analytics — Dicoding Bootcamp Batch 16 | "
+    "Proyek Akhir Analisis Data — Dicoding Bootcamp Batch 16 | "
     "Sumber data: Kaggle *Marketing and E-Commerce Analytics Dataset* (2021–2023)."
 )
